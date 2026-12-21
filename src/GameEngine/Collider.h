@@ -15,15 +15,14 @@ namespace myengine
 	{
 	public:
 		bool m_isStatic = false;
-		void setSize(glm::vec3 _s);
+		virtual void setSize(glm::vec3 _s);
 		glm::vec3 getOffset() { return m_offset; }
 		glm::vec3 getSize() { return m_size; }
-		btCollisionShape* m_shape;
+		btCollisionShape* m_shape = nullptr;
 		~Collider();
 	private:
-		glm::vec3 m_size;
-		glm::vec3 m_offset;
-
+		glm::vec3 m_size{ 1.0f };
+		glm::vec3 m_offset{ 0.0f };
 	
 	};
 }

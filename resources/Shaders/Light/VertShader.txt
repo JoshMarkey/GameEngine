@@ -1,17 +1,27 @@
 attribute vec2 a_TexCoord;
 attribute vec3 a_Position;
-attribute vec3 a_Normal;    
-varying vec2 v_TexCoord;   
+attribute vec3 a_Normal;
+
 uniform mat4 u_Model;
 uniform mat4 u_Projection;
-uniform mat4 u_Viewing;   
+uniform mat4 u_Viewing;
+uniform mat4 u_NormalMatrix;
+uniform mat4 u_LightSpaceMatrix;
+
+varying vec2 v_TexCoord;
 varying vec3 v_Normal;
-varying vec3 v_FragPos;   
-                                         
-void main()                          
-{                                     
-   gl_Position =  u_Projection * u_Viewing * u_Model * vec4(a_Position,1.0);
-   v_TexCoord = a_TexCoord;
-   v_Normal = mat3(u_Model) * a_Normal;
-   v_FragPos = vec3(u_Model * vec4(a_Position, 1.0));
-}                                     
+varying vec3 v_FragPos;
+varying vec4 v_LightSpacePosition;
+
+void main()
+{
+    vec4 worldPosition = u_Model * vec4(a_Position, 1.0);
+
+    gl_Position = u_Projection * u_Viewing * worldPosition;
+
+    v_TexCoord = a_TexCoord;
+    v_Normal = (u_NormalMatrix * vec4(a_Normal, 0.0)).xyz;
+    v_FragPos = worldPosition.xyz;
+
+    v_LightSpacePosition = u_LightSpaceMatrix * worldPosition;
+}

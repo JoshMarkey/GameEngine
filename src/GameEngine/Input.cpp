@@ -178,7 +178,32 @@ namespace myengine
 		SDL_GetMouseState(&x,&y);
 		m_mousePos.x = x;
 		m_mousePos.y = y;
+		int dx, dy;
+		SDL_GetRelativeMouseState(&dx, &dy);
+		m_mouseDelta = glm::vec2(dx, dy);
 		return true;
+	}
+
+	glm::vec2 Input::getMouseDelta()
+	{
+		return m_mouseDelta;
+	}
+
+	void Input::setRelativeMouseMode(bool _enabled)
+	{
+		if (SDL_SetRelativeMouseMode(
+			_enabled ? SDL_TRUE : SDL_FALSE) != 0)
+		{
+			std::cout << SDL_GetError() << std::endl;
+		}
+
+		SDL_GetRelativeMouseState(NULL, NULL);
+		m_mouseDelta = glm::vec2(0);
+	}
+
+	bool Input::isRelativeMouseMode()
+	{
+		return SDL_GetRelativeMouseMode() == SDL_TRUE;
 	}
 
 

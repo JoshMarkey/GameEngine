@@ -11,6 +11,7 @@ namespace myengine
 		*/
 	public:
 		void onInitialise() override;
+		void setSize(glm::vec3 _s) override;
 	
 	private:
 

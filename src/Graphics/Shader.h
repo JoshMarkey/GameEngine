@@ -31,11 +31,13 @@ namespace graphics {
 		void bindFloat(const char* _name, float _brightness);
 		void bindVec3(const char* _name, glm::vec3 _vec3);
 		void bindOrthoMatrix(glm::mat4 _projection, glm::mat4 _model);
-		void render(Model* _mesh, Texture* _tex, bool _backface = true);
+		void render(Model* mesh, Texture* tex,
+			bool backface = true, GLuint shadowTexture = 0);
 		void renderOrtho(Vao* _mesh, Texture* _tex);
 		void render2Textures(Vao* _mesh, const char* _name1, GLuint _tex1, const char* _name2, GLuint _tex2);
 		void renderRT(Vao* _mesh, GLuint _id);
 		void clear();
+		void renderDepth(Model* mesh);
 	};
 
 }

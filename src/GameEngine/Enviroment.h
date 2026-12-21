@@ -1,27 +1,30 @@
 #pragma once
-#ifdef _WIN32
-    #include <Windows.h>
-#endif // #ifdef _WIN32
 
+#ifdef _WIN32
+#include <Windows.h>
+#endif
 
 namespace myengine
 {
-	struct Core;
-	//Handles delta time for various compilers
-	//Call DT() on the instance to get time passed since last Frame
-	struct Enviroment
-	{
-		friend Core;
-#ifdef _WIN32
-		DWORD m_lastTime;
-#else
-		double m_lastTime;
-#endif // #ifdef _WIN32
-		double m_deltaTime;
-		void onTick();
-		void initialise();
-	public:
-		float DT();
+    struct Core;
 
-	};
+    struct Enviroment
+    {
+        friend Core;
+
+#ifdef _WIN32
+        LARGE_INTEGER m_lastTime;
+        LARGE_INTEGER m_frequency;
+#else
+        double m_lastTime;
+#endif
+
+        double m_deltaTime = 0.0;
+
+        void onTick();
+        void initialise();
+
+    public:
+        float DT();
+    };
 }

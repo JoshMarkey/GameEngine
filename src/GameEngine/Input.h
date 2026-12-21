@@ -27,6 +27,9 @@ namespace myengine
 		glm::vec2 getMousePos();//Vec2 of mouse coord pos in respect to window
 		glm::vec2 m_mousePos;
 		void centerMouse();//Call this to teleport mouse to center. Useful for 1st person camera
+		glm::vec2 getMouseDelta();
+		void setRelativeMouseMode(bool _enabled);
+		bool isRelativeMouseMode();
 	private:
 		std::shared_ptr<Core> m_core;
 		std::vector<int> m_keys;
@@ -36,6 +39,7 @@ namespace myengine
 		glm::vec2 m_rightStick;
 		SDL_GameController* m_ControllerHandles[MAX_CONTROLLERS]; //TODO add multi controller support
 		int JOYSTICK_DEAD_ZONE; //Deadzone control for joystick input
+		glm::vec2 m_mouseDelta = glm::vec2(0);
 
 	};
 

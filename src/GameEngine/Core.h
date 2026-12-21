@@ -6,6 +6,10 @@
 #include "Input.h"
 #include "Entity.h"
 #include "Camera.h"
+namespace graphics
+{
+	struct ShadowMap;
+}
 namespace myengine
 {
 	struct PointLight;
@@ -14,6 +18,7 @@ namespace myengine
 	struct Audio;
 	struct Gui;
 	struct Physics;
+	struct DirectionalLight;
 	/*********************************************************************************************//**
 	*Core contains the entire game and game loop
 	*
@@ -38,9 +43,15 @@ namespace myengine
 		std::shared_ptr<Camera> getPrimaryCam();//! First camera created is the primary
 		glm::vec2 getWindowSize();//! Returns dimentions of window
 		std::shared_ptr<PointLight> getLight();//! Returns the point light which is in the scene
+		
+		std::shared_ptr<DirectionalLight> getDirectionalLight();
 		SDL_Window* getWindow(); //! return SDL window
 
 		void stop();//! Stop main loop. Finish game
+
+		void renderShadowPass();
+
+		glm::mat4 m_lightSpaceMatrix = glm::mat4(1.0f);
 
 		/*******************************************************************************//**
 	*Find all components of type T
@@ -71,8 +82,10 @@ namespace myengine
 
 
 		std::vector<std::shared_ptr<PointLight> > m_lights;//! Stores all lights in scene
+		std::weak_ptr<DirectionalLight> m_directionalLight; // Stores all directional lights in scene
 		std::shared_ptr< Camera> m_lockedCam;//! Stores current camera to be looped through
 		std::shared_ptr< NativeWindow> m_window;//! Contains reference to SDL window
+		std::shared_ptr<graphics::ShadowMap> m_shadowMap;
 		std::shared_ptr< Audio> m_audio;//! Contains reference to audio
 		std::vector<std::shared_ptr<Entity>> m_entities;//! Holds all entities
 		std::weak_ptr<Core>m_self; //! Pointer to self

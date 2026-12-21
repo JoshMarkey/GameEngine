@@ -1,22 +1,23 @@
-#include <iostream>
-#include "Map.h"
-#include "GameEngine/PointLight.h"
-#include <GameEngine/TriangleGui.h>
-#include "GameManager.h"
+#include <memory>
+#include "GameEngine/Core.h"
+#include "Scenes/LightingScene.h"
+#include "Scenes/PhysicsScene.h"
+
 #undef main
+
 using namespace myengine;
 
-int main() 
+int main()
 {
-	std::shared_ptr<Core> core = Core::initialise();
+    std::shared_ptr<Core> core = Core::initialise();
 
-	//Controls whole game
-	std::shared_ptr<Entity> game = core->addEntity();
-	std::shared_ptr<GameManager> gameManager = game->addComponent<GameManager>();
+    LightingScene lightingScene;
+    lightingScene.setup(core);
 
+    //PhysicsScene physicsScene;
+    //physicsScene.setup(core);
 
+    core->run();
 
-	core->run();
-
-	return 0;
+    return 0;
 }

@@ -39,26 +39,12 @@ endif()
 
 
 
-add_library(Graphics
-src/Graphics/Model.cpp
-src/Graphics/Model.h
-src/Graphics/rend.h
-src/Graphics/RenderTexture.cpp
-src/Graphics/RenderTexture.h
-src/Graphics/Shader.cpp
-src/Graphics/Shader.h
-src/Graphics/Texture.cpp
-src/Graphics/Texture.h
-src/Graphics/Vao.cpp
-src/Graphics/Vao.h
-src/Graphics/Vbo.cpp
-src/Graphics/Vbo.h
-src/Graphics/stb_image.h
-src/Graphics/bugl.h
-src/Graphics/Camera.h
-src/Graphics/Camera.cpp
+file(GLOB_RECURSE GRAPHICS_FILES CONFIGURE_DEPENDS
+    src/Graphics/*.cpp
+    src/Graphics/*.h
 )
 
+add_library(Graphics ${GRAPHICS_FILES})
 if(${CMAKE_SYSTEM_NAME} MATCHES "Emscripten")
   target_link_libraries(Graphics GL)
 else()
@@ -236,90 +222,19 @@ add_library(pellet
   src/pellet/LinearMath/btVector3.cpp
 )
 
-add_library(GameEngine
-src/GameEngine/Core.cpp
-src/GameEngine/Core.h
-src/GameEngine/Entity.h
-src/GameEngine/Entity.cpp
-src/GameEngine/Component.cpp
-src/GameEngine/Component.h
-src/GameEngine/Transform.h
-src/GameEngine/Transform.cpp
-src/GameEngine/TriangleRenderer.cpp
-src/GameEngine/TriangleRenderer.h
-src/GameEngine/NativeWindow.h
-src/GameEngine/NativeWindow.cpp
-src/GameEngine/Enviroment.cpp
-src/GameEngine/Enviroment.h
-src/GameEngine/Texture.cpp
-src/GameEngine/Texture.h
-src/GameEngine/Model.cpp
-src/GameEngine/Model.h
-src/GameEngine/Resource.cpp
-src/GameEngine/Resource.h
-src/GameEngine/Resources.cpp
-src/GameEngine/Resources.h
-src/GameEngine/Shader.cpp
-src/GameEngine/Shader.h
-src/GameEngine/Input.cpp
-src/GameEngine/Input.h
-src/GameEngine/ModelRenderer.cpp
-src/GameEngine/ModelRenderer.h
-src/GameEngine/BoxCollider.cpp
-src/GameEngine/BoxCollider.h
-src/GameEngine/Collider.cpp
-src/GameEngine/Collider.h
-src/GameEngine/RigidBody.cpp
-src/GameEngine/RigidBody.h
-src/GameEngine/SoundSource.cpp
-src/GameEngine/SoundSource.h
-src/GameEngine/AudioSource.cpp
-src/GameEngine/AudioSource.h
-src/GameEngine/Audio.cpp
-src/GameEngine/Audio.h
-src/GameEngine/Camera.cpp
-src/GameEngine/Camera.h
-src/GameEngine/Gui.h
-src/GameEngine/Gui.cpp
-src/GameEngine/TriangleGui.h
-src/GameEngine/TriangleGui.cpp
-src/GameEngine/Utility.h
-src/GameEngine/Utility.cpp
-src/GameEngine/Physics.h
-src/GameEngine/Physics.cpp
-#src/GameEngine/raytri.c
-src/GameEngine/MeshCollider.h
-src/GameEngine/MeshCollider.cpp
-src/GameEngine/AudioListener.h
-src/GameEngine/AudioListener.cpp
-src/GameEngine/PointLight.h
-src/GameEngine/PointLight.cpp
-src/GameEngine/KCollider.h
-src/GameEngine/KCollider.cpp
-src/GameEngine/KRigidBody.h
-src/GameEngine/KRigidBody.cpp
+file(GLOB_RECURSE ENGINE_FILES CONFIGURE_DEPENDS
+    src/GameEngine/*.cpp
+    src/GameEngine/*.h
 )
 
+add_library(GameEngine ${ENGINE_FILES})
 
-add_executable(demo
-src/demo/main.cpp
-src/demo/FloorPrefab.cpp
-src/demo/FloorPrefab.h
-src/demo/Laser.cpp
-src/demo/Laser.h
-src/demo/Menu.cpp
-src/demo/Menu.h
-src/demo/Player.cpp
-src/demo/Player.h
-src/demo/Map.cpp
-src/demo/Map.h
-src/demo/GameManager.cpp
-src/demo/GameManager.h
-src/demo/Block.cpp
-src/demo/Block.h
-src/demo/SkyBox.cpp
-src/demo/SkyBox.h
+file(GLOB_RECURSE DEMO_FILES CONFIGURE_DEPENDS
+    src/demo/*.cpp
+    src/demo/*.h
 )
+
+add_executable(demo ${DEMO_FILES})
 
 if(${CMAKE_SYSTEM_NAME} MATCHES "Emscripten")
   target_link_libraries(demo GameEngine pellet Graphics SDL2 AL)

@@ -187,30 +187,56 @@ namespace graphics {
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	void Shader::render(Model* mesh, Texture* tex, bool backface)
+	void Shader::render(Model* mesh, Texture* tex,
+		bool backface, GLuint shadowTexture)
 	{
-		// Instruct OpenGL to use our shader program and our VAO
 		glUseProgram(getId());
-		//glBindVertexArray(vaoId);                             
+
 		glBindVertexArray(mesh->getId());
-		//Draw Tex
+
+		// Model texture
+		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, tex->getID());
-		//allow option for disablling backface culling for the skybox
+
+		glUniform1i(glGetUniformLocation(m_id, "u_Texture"), 0);
+
+		// Shadow texture
+		if (shadowTexture != 0)
+		{
+			glActiveTexture(GL_TEXTURE1);
+			glBindTexture(GL_TEXTURE_2D, shadowTexture);
+
+			glUniform1i(glGetUniformLocation(m_id, "u_ShadowMap"), 1);
+
+			glActiveTexture(GL_TEXTURE0);
+		}
+
 		if (backface)
 		{
 			glEnable(GL_CULL_FACE);
 			glEnable(GL_DEPTH_TEST);
 		}
+
 		glDrawArrays(GL_TRIANGLES, 0, mesh->getVerts());
+
 		if (backface)
 		{
 			glDisable(GL_CULL_FACE);
 			glDisable(GL_DEPTH_TEST);
 		}
-		// Reset the state
+
+		// Unbind textures
+		if (shadowTexture != 0)
+		{
+			glActiveTexture(GL_TEXTURE1);
+			glBindTexture(GL_TEXTURE_2D, 0);
+		}
+
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, 0);
+
 		glBindVertexArray(0);
 		glUseProgram(0);
-		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
 
@@ -237,5 +263,18 @@ namespace graphics {
 	{
 		glClearColor(0.5, 0, 1, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	}
+
+	void Shader::renderDepth(Model* mesh)
+	{
+		glUseProgram(getId());
+
+		glBindVertexArray(mesh->getId());
+
+		glDrawArrays(GL_TRIANGLES, 0, mesh->getVerts());
+
+		glBindVertexArray(0);
+
+		glUseProgram(0);
 	}
 }

@@ -28,38 +28,21 @@ namespace myengine
 
 	Physics::~Physics()
 	{
-		for (int i = m_dynamicsWorld->getNumCollisionObjects() - 1; i >= 0; i--)
+		if (m_dynamicsWorld)
 		{
-			btCollisionObject* obj = m_dynamicsWorld->getCollisionObjectArray()[i];
-			btRigidBody* body = btRigidBody::upcast(obj);
-			if (body && body->getMotionState())
+			while (m_dynamicsWorld->getNumCollisionObjects() > 0)
 			{
-				delete body->getMotionState();
+				btCollisionObject* object =
+					m_dynamicsWorld->getCollisionObjectArray()[0];
+
+				m_dynamicsWorld->removeCollisionObject(object);
 			}
-			m_dynamicsWorld->removeCollisionObject(obj);
-			delete obj;
 		}
 
-		//delete collision shapes
-		for (int j = 0; j < m_collisionShapes.size(); j++)
-		{
-			btCollisionShape* shape = m_collisionShapes[j];
-			m_collisionShapes[j] = 0;
-			delete shape;
-		}
-
-		//delete dynamics world
 		delete m_dynamicsWorld;
-
-		//delete solver
 		delete m_solver;
-
-		//delete broadphase
 		delete m_overlappingPairCache;
-
-		//delete dispatcher
 		delete m_dispatcher;
-
 		delete m_collisionConfiguration;
 	}
 
@@ -70,7 +53,11 @@ namespace myengine
 
 	void Physics::onTick()
 	{
-		m_dynamicsWorld->stepSimulation(m_core.lock()->getEnviroment()->DT());
+		m_dynamicsWorld->stepSimulation(
+			m_core.lock()->getEnviroment()->DT(),
+			8,
+			1.0f / 60.0f
+		);
 	}
 
 	btTransform Physics::getTransform(btRigidBody* body)
@@ -83,5 +70,13 @@ namespace myengine
 	void Physics::setTransform(btRigidBody* body, btTransform trans)
 	{
 		body->getMotionState()->setWorldTransform(trans);
+	}
+
+	void Physics::removeObject(btRigidBody* _body)
+	{
+		if (m_dynamicsWorld && _body)
+		{
+			m_dynamicsWorld->removeRigidBody(_body);
+		}
 	}
 }

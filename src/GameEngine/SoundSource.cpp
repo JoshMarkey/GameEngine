@@ -12,23 +12,32 @@ namespace myengine
 	}
 	void SoundSource::onTick()
 	{
-		if (m_sound->getId());
+		if (!m_sound || !m_sound->getId())
 		{
-			glm::vec3 newPos = getEntity()->getTransform()->getPosition();
-			if (newPos != lastPos)
-			{
-				alSource3f(m_sound->getId(), AL_POSITION, newPos.x, newPos.y, newPos.z);
-				lastPos = newPos;
-			}
+			return;
+		}
 
-			if (loop)
+		//Keep the resource in the cache whilst it is in use
+		m_sound->timer = 0.0f;
+
+		glm::vec3 newPos = getEntity()->getTransform()->getPosition();
+
+		if (newPos != lastPos)
+		{
+			alSource3f(m_sound->getId(), AL_POSITION,
+				newPos.x, newPos.y, newPos.z);
+
+			lastPos = newPos;
+		}
+
+		if (loop)
+		{
+			ALint state = 0;
+			alGetSourcei(m_sound->getId(), AL_SOURCE_STATE, &state);
+
+			if (state == AL_STOPPED)
 			{
-				ALint state = 0;
-				alGetSourcei(m_sound->getId(), AL_SOURCE_STATE, &state);
-				if (state == AL_STOPPED)
-				{
-					play();
-				}
+				play();
 			}
 		}
 	}
@@ -56,10 +65,16 @@ namespace myengine
 
 	void SoundSource::play()
 	{
-		std::shared_ptr<Core> core = getCore();
-		std::shared_ptr<Resources> r = core->getResources();
-		m_sound = r->load<AudioSource>(m_path);
-		m_sound->play();
+		//Only load the resource if we don't already have it
+		if (!m_sound)
+		{
+			init();
+		}
+
+		if (m_sound)
+		{
+			m_sound->play();
+		}
 	}
 
 	void SoundSource::setVol(float v)

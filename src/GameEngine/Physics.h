@@ -29,28 +29,19 @@ namespace myengine
 		void onTick();//Step physics world
 		void initialise(std::shared_ptr<Core> _core);//Create a very simple dynamic world for colliders to be added
 		void addObject(btRigidBody* _body);//Used inside rigid bodies to add the body to the world
-
+		void removeObject(btRigidBody* _body);
 
 		btTransform getTransform(btRigidBody* _body);//Returns the physics transform with updated position and rotation after the physics tick
 		void setTransform(btRigidBody* _body, btTransform _trans);//This is used to inject non physics movement into physics world to kepp them synced
 		~Physics();
 
 	private:
-		const float GRAVITY = -0.1;
-		///collision configuration contains default setup for memory, collision setup. Advanced users can create their own configuration.
-		btDefaultCollisionConfiguration* m_collisionConfiguration;
-
-		///use the default collision dispatcher. For parallel processing you can use a diffent dispatcher (see Extras/BulletMultiThreaded)
-		btCollisionDispatcher* m_dispatcher;
-
-		///btDbvtBroadphase is a good general purpose broadphase. You can also try out btAxis3Sweep.
-		btBroadphaseInterface* m_overlappingPairCache;
-
-		///the default constraint solver. For parallel processing you can use a different solver (see Extras/BulletMultiThreaded)
-		btSequentialImpulseConstraintSolver* m_solver;
-
-		//Physics world contains simulation
-		btDiscreteDynamicsWorld* m_dynamicsWorld;
+		const float GRAVITY = -9.81;
+		btDefaultCollisionConfiguration* m_collisionConfiguration = nullptr;
+		btCollisionDispatcher* m_dispatcher = nullptr;
+		btDbvtBroadphase* m_overlappingPairCache = nullptr;
+		btSequentialImpulseConstraintSolver* m_solver = nullptr;
+		btDiscreteDynamicsWorld* m_dynamicsWorld = nullptr;
 
 		//Different shape presets to be used
 		btAlignedObjectArray<btCollisionShape*> m_collisionShapes;

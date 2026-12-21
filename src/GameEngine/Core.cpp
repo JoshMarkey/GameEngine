@@ -8,6 +8,9 @@
 #include "Gui.h"
 #include "Physics.h"
 #include "PointLight.h"
+#include "Graphics/ShadowMap.h"
+#include "DirectionalLight.h"
+#include "ModelRenderer.h"
 
 #ifdef __EMSCRIPTEN__
 	#include <emscripten.h>
@@ -25,13 +28,18 @@ namespace myengine
 			rtn->m_resources = std::make_shared<Resources>();
 			rtn->m_input = std::make_shared<Input>();
 			rtn->m_audio = std::make_shared<Audio>();
-			//rtn->m_physics = std::make_shared<Physics>();
+			rtn->m_physics = std::make_shared<Physics>();
 			rtn->m_gui = std::make_shared<Gui>();
 			//sdl
 			if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) < 0)
 			{
 				throw std::runtime_error("Failed to initialize SDL");
 			}
+			// Anti-aliasing
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
+
+			SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 			rtn->m_window->m_window = SDL_CreateWindow("GameEngine",
 				SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
 				1000, 800, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
@@ -50,6 +58,10 @@ namespace myengine
 			}
 
 			glewInit();
+
+			glEnable(GL_MULTISAMPLE);
+
+			rtn->m_shadowMap = std::make_shared<graphics::ShadowMap>(2048);
 			//audio
 			rtn->m_audio->m_device = alcOpenDevice(NULL);
 
@@ -78,7 +90,7 @@ namespace myengine
 			rtn->m_enviroment = std::make_shared<Enviroment>();
 			rtn->m_enviroment->initialise();
 			rtn->m_gui->initialise(rtn);
-			//rtn->m_physics->initialise(rtn);
+			rtn->m_physics->initialise(rtn);
 			rtn->m_cams.push_back(rtn->addEntity());
 			rtn->m_cams[0]->addComponent<Camera>();
 			rtn->m_lockedCam = rtn->m_cams[0]->getComponent<Camera>();
@@ -104,12 +116,12 @@ namespace myengine
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			self->m_enviroment->onTick();
 
-			/*self->m_physics->onTick();
+			self->m_physics->onTick();
 			for (int i = 0; i < self->m_entities.size(); i++)
 			{
 				self->m_entities[i]->onPhysicsTick();
 			}
-			*/
+			
 
 			for (int i = 0; i < self->m_entities.size(); i++)
 			{
@@ -126,6 +138,7 @@ namespace myengine
 			}
 
 			self->m_resources->checkDelete();
+			self->renderShadowPass();
 
 			for (int x = 0; x < self->m_cams.size(); x++)
 			{
@@ -245,5 +258,80 @@ namespace myengine
 		SDL_Window* Core::getWindow()
 		{
 			return m_window->getWindow();
+		}
+
+		std::shared_ptr<DirectionalLight> Core::getDirectionalLight()
+		{
+			return m_directionalLight.lock();
+		}
+
+		void Core::renderShadowPass()
+		{
+			std::shared_ptr<DirectionalLight> light = getDirectionalLight();
+
+			if (!light || !m_shadowMap)
+			{
+				return;
+			}
+
+			m_lightSpaceMatrix = light->getLightSpaceMatrix();
+
+			std::shared_ptr<Shader> shader = m_resources->load<Shader>(
+				"../resources/Shaders/Shadow/FragShader.txt",
+				"../resources/Shaders/Shadow/VertShader.txt"
+			);
+
+			std::vector<std::shared_ptr<ModelRenderer>> renderers;
+			find<ModelRenderer>(renderers);
+
+			GLboolean previousDepthTest = glIsEnabled(GL_DEPTH_TEST);
+			GLboolean previousCullFace = glIsEnabled(GL_CULL_FACE);
+
+			GLboolean previousPolygonOffset =
+				glIsEnabled(GL_POLYGON_OFFSET_FILL);
+
+			GLfloat previousOffsetFactor;
+			GLfloat previousOffsetUnits;
+
+			glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &previousOffsetFactor);
+			glGetFloatv(GL_POLYGON_OFFSET_UNITS, &previousOffsetUnits);
+
+			m_shadowMap->bind();
+
+
+
+			glEnable(GL_DEPTH_TEST);
+			glDisable(GL_CULL_FACE);
+
+			glEnable(GL_POLYGON_OFFSET_FILL);
+			glPolygonOffset(2.0f, 4.0f);
+
+			shader->m_shader.get()->bindMatrix(
+				"u_LightSpaceMatrix", m_lightSpaceMatrix
+			);
+
+			for (const std::shared_ptr<ModelRenderer>& renderer : renderers)
+			{
+				renderer->renderShadowDepth(shader);
+			}
+
+			m_shadowMap->unbind();
+
+			glPolygonOffset(previousOffsetFactor, previousOffsetUnits);
+
+			if (!previousPolygonOffset)
+			{
+				glDisable(GL_POLYGON_OFFSET_FILL);
+			}
+
+			if (!previousDepthTest)
+			{
+				glDisable(GL_DEPTH_TEST);
+			}
+
+			if (previousCullFace)
+			{
+				glEnable(GL_CULL_FACE);
+			}
 		}
 }

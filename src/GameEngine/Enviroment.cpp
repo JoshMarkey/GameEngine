@@ -1,43 +1,50 @@
 #include "Enviroment.h"
-#include <iostream>
+
 #ifndef _WIN32
 #include <sys/time.h>
-#endif // !_WIN32
+#endif
 
 namespace myengine
 {
-	void Enviroment::initialise()
-	{
-		//Each platform has their own methods of getting the current time
-		//These ifdefs allow for each platform to work without having to change any of the code
+    void Enviroment::initialise()
+    {
 #ifdef _WIN32
-		m_lastTime = GetTickCount();
+        QueryPerformanceFrequency(&m_frequency);
+        QueryPerformanceCounter(&m_lastTime);
 #else
-		struct timeval tv = { 0 };
-		gettimeofday(&tv, NULL);
-		m_lastTime = (tv.tv_sec) * 1000 + (tv.tv_usec) / 1000;
+        struct timeval tv = { 0 };
+        gettimeofday(&tv, NULL);
+
+        m_lastTime = tv.tv_sec + tv.tv_usec / 1000000.0;
 #endif
-	}
-		void Enviroment::onTick() {
+
+        m_deltaTime = 0.0;
+    }
+
+    void Enviroment::onTick()
+    {
 #ifdef _WIN32
-			DWORD curr = GetTickCount();
+        LARGE_INTEGER curr;
+        QueryPerformanceCounter(&curr);
+
+        m_deltaTime =
+            (double)(curr.QuadPart - m_lastTime.QuadPart)
+            / m_frequency.QuadPart;
+
+        m_lastTime = curr;
 #else
-			struct timeval tv = { 0 };
-			gettimeofday(&tv, NULL);
-			double curr = (tv.tv_sec) * 1000 + (tv.tv_usec) / 1000;
+        struct timeval tv = { 0 };
+        gettimeofday(&tv, NULL);
+
+        double curr = tv.tv_sec + tv.tv_usec / 1000000.0;
+
+        m_deltaTime = curr - m_lastTime;
+        m_lastTime = curr;
 #endif
-			double diff = curr - m_lastTime;
+    }
 
-
-			m_deltaTime = diff / 1000.0f;
-			m_lastTime = curr;
-		}
-		float Enviroment::DT()
-		{
-			if (m_deltaTime == 0.0f)
-			{
-				return 0.01f;
-			}
-			return m_deltaTime;
-		}
+    float Enviroment::DT()
+    {
+        return (float)m_deltaTime;
+    }
 }
