@@ -65,6 +65,7 @@ void PhysicsScene::setup(std::shared_ptr<Core> core)
     skyboxRenderer->setBackFace(false);
     skyboxRenderer->setUseLighting(false);
     skyboxRenderer->setCastShadows(false);
+    skyboxRenderer->setAllowWireframe(false);
 
 
     // Floor

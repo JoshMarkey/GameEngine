@@ -34,6 +34,7 @@ namespace myengine
 		btTransform getTransform(btRigidBody* _body);//Returns the physics transform with updated position and rotation after the physics tick
 		void setTransform(btRigidBody* _body, btTransform _trans);//This is used to inject non physics movement into physics world to kepp them synced
 		~Physics();
+		int getBodyCount() const;
 
 	private:
 		const float GRAVITY = -9.81;

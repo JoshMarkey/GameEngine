@@ -79,4 +79,14 @@ namespace myengine
 			m_dynamicsWorld->removeRigidBody(_body);
 		}
 	}
+
+	int Physics::getBodyCount() const
+	{
+		if (!m_dynamicsWorld)
+		{
+			return 0;
+		}
+
+		return m_dynamicsWorld->getNumCollisionObjects();
+	}
 }

@@ -147,12 +147,25 @@ namespace myengine
 
         shader->m_shader.get()->bindMatrix("u_Model", modelMatrix);
 
+        bool wireframe =
+            getCore()->isWireframe() && m_allowWireframe;
+
+        if (wireframe)
+        {
+            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+        }
+
         shader->m_shader.get()->render(
             model->getModel().get(),
             tex->getTexture().get(),
             backface,
             shadowTexture
         );
+
+        if (wireframe)
+        {
+            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        }
     }
 
 	void ModelRenderer::onInitialise()
@@ -227,4 +240,9 @@ namespace myengine
 
 		shader->m_shader.get()->renderDepth(model->getModel().get());
 	}
+
+    void ModelRenderer::setAllowWireframe(bool enabled)
+    {
+        m_allowWireframe = enabled;
+    }
 }

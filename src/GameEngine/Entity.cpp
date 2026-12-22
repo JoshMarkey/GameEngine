@@ -67,12 +67,9 @@ namespace myengine
 
 	void Entity::kill()
 	{
-		if (!m_alive) return;
 		m_alive = false;
-		while(m_components.size() > 0)
-		{
-			m_components.erase(m_components.begin());
-		}
+
+		m_components.clear();
 	}
 
 	std::shared_ptr<Core> Entity::getCore()

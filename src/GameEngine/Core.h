@@ -6,6 +6,8 @@
 #include "Input.h"
 #include "Entity.h"
 #include "Camera.h"
+#include <functional>
+
 namespace graphics
 {
 	struct ShadowMap;
@@ -48,10 +50,16 @@ namespace myengine
 		SDL_Window* getWindow(); //! return SDL window
 
 		void stop();//! Stop main loop. Finish game
-
+		void clearScene();
 		void renderShadowPass();
+		void setFrameStartCallback(const std::function<void()>& callback);
+		std::function<void()> m_frameStartCallback;
 
 		glm::mat4 m_lightSpaceMatrix = glm::mat4(1.0f);
+
+		void setWireframe(bool enabled);
+		bool isWireframe() const;
+		bool m_wireframe = false;
 
 		/*******************************************************************************//**
 	*Find all components of type T

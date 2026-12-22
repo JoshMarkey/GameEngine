@@ -1,7 +1,6 @@
 #include <memory>
 #include "GameEngine/Core.h"
-#include "Scenes/LightingScene.h"
-#include "Scenes/PhysicsScene.h"
+#include "SceneManager.h"
 
 #undef main
 
@@ -11,11 +10,15 @@ int main()
 {
     std::shared_ptr<Core> core = Core::initialise();
 
-    LightingScene lightingScene;
-    lightingScene.setup(core);
+    std::shared_ptr<SceneManager> sceneManager =
+        std::make_shared<SceneManager>(core);
 
-    //PhysicsScene physicsScene;
-    //physicsScene.setup(core);
+    sceneManager->loadScene(SceneType::Rendering);
+
+    core->setFrameStartCallback([sceneManager]()
+        {
+            sceneManager->update();
+        });
 
     core->run();
 

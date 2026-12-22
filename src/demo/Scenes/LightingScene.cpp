@@ -37,6 +37,7 @@ void LightingScene::setup(std::shared_ptr<Core> core)
     skyboxRenderer->setBackFace(false);
     skyboxRenderer->setUseLighting(false);
     skyboxRenderer->setCastShadows(false);
+    skyboxRenderer->setAllowWireframe(false);
 
     // Directional light
     std::shared_ptr<Entity> light = core->addEntity();

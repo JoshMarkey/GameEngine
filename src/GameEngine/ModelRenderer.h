@@ -28,6 +28,7 @@ namespace myengine
 		void setMaterial(const Material& material);
 		void renderShadowDepth(const std::shared_ptr<Shader>& shader);
 		void setCastShadows(bool enabled);
+		void setAllowWireframe(bool enabled);
 	private:
 		bool backface;
 		bool m_castShadows = true;
@@ -40,5 +41,6 @@ namespace myengine
 		std::string m_defaultFragPath;
 		bool m_useLighting = true;
 		Material m_material;
+		bool m_allowWireframe = true;
 	};
 }

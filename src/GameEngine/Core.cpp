@@ -11,6 +11,7 @@
 #include "Graphics/ShadowMap.h"
 #include "DirectionalLight.h"
 #include "ModelRenderer.h"
+#include <algorithm>
 
 #ifdef __EMSCRIPTEN__
 	#include <emscripten.h>
@@ -42,7 +43,7 @@ namespace myengine
 			SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 			rtn->m_window->m_window = SDL_CreateWindow("GameEngine",
 				SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-				1000, 800, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+				1920, 1080, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
 
 			if (!rtn->m_window->m_window)
 			{
@@ -112,6 +113,11 @@ namespace myengine
 				self->m_running = false;
 			}
 
+			if (self->m_frameStartCallback)
+			{
+				self->m_frameStartCallback();
+			}
+
 			glClearColor(1, 0, 0, 1);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			self->m_enviroment->onTick();
@@ -158,6 +164,29 @@ namespace myengine
 			}
 
 			SDL_GL_SwapWindow(self->getWindow());
+
+			static Uint64 lastSample = SDL_GetPerformanceCounter();
+			static int frameCount = 0;
+
+			frameCount++;
+
+			Uint64 currentTime = SDL_GetPerformanceCounter();
+
+			double elapsedTime =
+				(double)(currentTime - lastSample) /
+				SDL_GetPerformanceFrequency();
+
+			if (elapsedTime >= 1.0)
+			{
+				double fps = frameCount / elapsedTime;
+
+				std::cout << "FPS: " << fps
+					<< " | Frame time: " << 1000.0 / fps
+					<< " ms" << std::endl;
+
+				frameCount = 0;
+				lastSample = currentTime;
+			}
 
 			for (int i = 0; i < self->m_entities.size(); i++)
 			{
@@ -333,5 +362,62 @@ namespace myengine
 			{
 				glEnable(GL_CULL_FACE);
 			}
+		}
+
+		void Core::clearScene()
+		{
+			// Preserve the primary camera
+			std::shared_ptr<Entity> primaryCamera = m_cams.front();
+
+			m_lockedCam = primaryCamera->getComponent<Camera>();
+			m_lockedCam->setTarget(nullptr);
+
+			// Clear registered lights
+			m_lights.clear();
+			m_directionalLight.reset();
+
+			// Destroy all scene entities
+			for (const std::shared_ptr<Entity>& entity : m_entities)
+			{
+				if (entity != primaryCamera)
+				{
+					entity->kill();
+				}
+			}
+
+			m_entities.erase(
+				std::remove_if(
+					m_entities.begin(),
+					m_entities.end(),
+					[&primaryCamera](const std::shared_ptr<Entity>& entity)
+					{
+						return entity != primaryCamera;
+					}
+				),
+				m_entities.end()
+			);
+
+			// Reset camera collection
+			m_cams.clear();
+			m_cams.push_back(primaryCamera);
+
+			// Reset light-space matrix
+			m_lightSpaceMatrix = glm::mat4(1.0f);
+		}
+
+		void Core::setFrameStartCallback(
+			const std::function<void()>& callback)
+		{
+			m_frameStartCallback = callback;
+		}
+
+		void Core::setWireframe(bool enabled)
+		{
+			m_wireframe = enabled;
+		}
+
+		bool Core::isWireframe() const
+		{
+			return m_wireframe;
 		}
 }
