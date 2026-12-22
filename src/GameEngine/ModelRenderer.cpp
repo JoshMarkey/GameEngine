@@ -194,8 +194,8 @@ namespace myengine
 	void ModelRenderer::onInitialise()
 	{
 		//Default paths to start with. Should limit errors.
-		m_modelPath = "../resources/Models/Cat/Model.obj";
-		m_texPath = "../resources/Models/Cat/Tex.png";
+		m_modelPath = "../resources/Models/Block/Cube/Cube.obj";
+		m_texPath = "../resources/Textures/PhysicsDemo/blue.png";
 		m_lightFragPath = "../resources/Shaders/Light/FragShader.txt";
 		m_lightVertPath = "../resources/Shaders/Light/VertShader.txt";
 		m_defaultFragPath = "../resources/Shaders/Default/FragShader.txt";
