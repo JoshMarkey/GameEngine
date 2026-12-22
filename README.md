@@ -5,7 +5,7 @@ using OpenGL for rendering, SDL2 for window
 management and input, OpenAL for audio and
 Bullet Physics for rigid body simulation.
 
-![Stanford Dragon](https://joshmarkey.github.io/assets/projects/gameEngine/Dragon.webp)
+![Stanford Dragon](docs/images/Dragon.webp)
 
 ## Features
 
@@ -38,11 +38,11 @@ frame time measurements.
 
 | Physics | Lighting |
 | :---: | :---: |
-| ![Physics](https://joshmarkey.github.io/assets/projects/gameEngine/Physics.webp) | ![Lighting](https://joshmarkey.github.io/assets/projects/gameEngine/Lighting.webp) |
+| ![Physics](docs/images/Physics.webp) | ![Lighting](docs/images/Lighting.webp) |
 
 | Solid Rendering | Wireframe Rendering |
 | :---: | :---: |
-| ![Solid](https://joshmarkey.github.io/assets/projects/gameEngine/Dragon.webp) | ![Wireframe](https://joshmarkey.github.io/assets/projects/gameEngine/WireFrame.webp) |
+| ![Solid](docs/images/Dragon.webp) | ![Wireframe](docs/images/WireFrame.webp) |
 
 [Full demonstration and technical breakdown](https://joshmarkey.github.io/projects/game-engine.html)
 
