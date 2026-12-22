@@ -45,6 +45,7 @@ namespace myengine
 		std::shared_ptr<Camera> getPrimaryCam();//! First camera created is the primary
 		glm::vec2 getWindowSize();//! Returns dimentions of window
 		std::shared_ptr<PointLight> getLight();//! Returns the point light which is in the scene
+		double m_fps = 0.0;
 		
 		std::shared_ptr<DirectionalLight> getDirectionalLight();
 		SDL_Window* getWindow(); //! return SDL window
@@ -60,6 +61,9 @@ namespace myengine
 		void setWireframe(bool enabled);
 		bool isWireframe() const;
 		bool m_wireframe = false;
+
+		double getFPS() const;
+		double getFrameTimeMs() const;
 
 		/*******************************************************************************//**
 	*Find all components of type T

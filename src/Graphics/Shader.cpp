@@ -2,16 +2,30 @@
 #include "Model.h"
 #include "Texture.h"
 #include "Vao.h"
+#include <stdexcept>
+
 namespace graphics {
 	Shader::Shader(std::string fragment, std::string vertex)
 	{
-		//Initialise shader program
-		m_id = glCreateProgram();
-		//Load in shaders
-		m_vertShader = createShader(vertex, GL_VERTEX_SHADER);
-		m_fragShader = createShader(fragment, GL_FRAGMENT_SHADER);
-		//link shaders to program
-		link();
+		try
+		{
+			m_id = glCreateProgram();
+
+			if (!m_id)
+			{
+				throw std::runtime_error("Failed to create shader program");
+			}
+
+			m_vertShader = createShader(vertex, GL_VERTEX_SHADER);
+			m_fragShader = createShader(fragment, GL_FRAGMENT_SHADER);
+
+			link();
+		}
+		catch (...)
+		{
+			releaseGPU();
+			throw;
+		}
 	}
 
 	Shader::Shader()
@@ -50,6 +64,7 @@ namespace graphics {
 			glGetShaderInfoLog(shaderId, maxLength, +
 				&maxLength, &errorLog[0]);
 			std::cout << &errorLog.at(0) << std::endl;
+			glDeleteShader(shaderId);
 			throw std::exception();
 		}
 		glAttachShader(m_id, shaderId);
@@ -64,15 +79,28 @@ namespace graphics {
 
 	Shader::~Shader()
 	{
-#ifdef __EMSCRIPTEN__
-		glDeleteShader(m_vertShader);
-		glDeleteShader(m_fragShader);
-#else
-		glDetachShader(m_vertShader, m_id);
-		glDetachShader(m_fragShader, m_id);
-		glDeleteShader(m_vertShader);
-		glDeleteShader(m_fragShader);
-#endif
+		releaseGPU();
+	}
+
+	void Shader::releaseGPU()
+	{
+		if (m_id != 0)
+		{
+			glDeleteProgram(m_id);
+			m_id = 0;
+		}
+
+		if (m_vertShader != 0)
+		{
+			glDeleteShader(m_vertShader);
+			m_vertShader = 0;
+		}
+
+		if (m_fragShader != 0)
+		{
+			glDeleteShader(m_fragShader);
+			m_fragShader = 0;
+		}
 	}
 
 	void Shader::link()

@@ -118,6 +118,13 @@ namespace myengine
 				self->m_frameStartCallback();
 			}
 
+			int width = 0;
+			int height = 0;
+
+			SDL_GL_GetDrawableSize(self->getWindow(), &width, &height);
+
+			glViewport(0, 0, width, height);
+
 			glClearColor(1, 0, 0, 1);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			self->m_enviroment->onTick();
@@ -163,6 +170,7 @@ namespace myengine
 				self->m_entities[i]->onGui();
 			}
 
+
 			SDL_GL_SwapWindow(self->getWindow());
 
 			static Uint64 lastSample = SDL_GetPerformanceCounter();
@@ -178,11 +186,7 @@ namespace myengine
 
 			if (elapsedTime >= 1.0)
 			{
-				double fps = frameCount / elapsedTime;
-
-				std::cout << "FPS: " << fps
-					<< " | Frame time: " << 1000.0 / fps
-					<< " ms" << std::endl;
+				self->m_fps = frameCount / elapsedTime;
 
 				frameCount = 0;
 				lastSample = currentTime;
@@ -419,5 +423,15 @@ namespace myengine
 		bool Core::isWireframe() const
 		{
 			return m_wireframe;
+		}
+
+		double Core::getFPS() const
+		{
+			return m_fps;
+		}
+
+		double Core::getFrameTimeMs() const
+		{
+			return m_fps > 0.0 ? 1000.0 / m_fps : 0.0;
 		}
 }

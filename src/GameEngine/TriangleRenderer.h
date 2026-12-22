@@ -19,7 +19,7 @@ namespace myengine
 	private:
 		graphics::Vao m_Quad;
 		graphics::Model m_mesh;
-		graphics::Shader m_shader;
+		std::shared_ptr<graphics::Shader> m_shader;
 		graphics::Camera m_cam;
 		graphics::Texture m_tex;
 	};

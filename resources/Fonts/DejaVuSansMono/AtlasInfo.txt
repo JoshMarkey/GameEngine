@@ -1,0 +1,1 @@
+DejaVu Sans Mono, rasterised at 48 pixels. 640x384 pixels, 16 columns, 6 rows, 40x64 pixel cells. Printable ASCII 32-126, row-major starting from top left. White RGB with glyph coverage in alpha. Fixed-width layout.

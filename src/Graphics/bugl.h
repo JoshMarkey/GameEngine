@@ -94,7 +94,7 @@ void splitString(const std::string& input, char splitter,
 }
 
 template <typename T>
-GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>& faces)
+void loadModel(const std::string& path,size_t& vertexCount,std::vector<Face>& faces,GLuint& vaoId,std::vector<GLuint>& buffers)
 {
   std::vector<glm::vec3> positions;
   std::vector<glm::vec2> tcs;
@@ -191,7 +191,7 @@ GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>
   }
 
   GLuint vboId = 0;
-  GLuint vaoId = 0;
+  buffers.reserve(3);
 
   glGenVertexArrays(1, &vaoId);
 
@@ -224,6 +224,8 @@ GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>
     {
       throw std::runtime_error("Failed to create vertex buffer");
     }
+
+    buffers.push_back(vboId);
 
     glBindBuffer(GL_ARRAY_BUFFER, vboId);
 
@@ -258,6 +260,8 @@ GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>
       throw std::runtime_error("Failed to create vertex buffer");
     }
 
+    buffers.push_back(vboId);
+
     glBindBuffer(GL_ARRAY_BUFFER, vboId);
 
     glBufferData(GL_ARRAY_BUFFER, sizeof(b.at(0)) * b.size(), &b.at(0),
@@ -291,6 +295,8 @@ GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>
       throw std::runtime_error("Failed to create vertex buffer");
     }
 
+    buffers.push_back(vboId);
+
     glBindBuffer(GL_ARRAY_BUFFER, vboId);
 
     glBufferData(GL_ARRAY_BUFFER, sizeof(b.at(0)) * b.size(), &b.at(0),
@@ -301,22 +307,9 @@ GLuint loadModel(const std::string& path, size_t& vertexCount, std::vector<Face>
     glEnableVertexAttribArray(2);
     glBindVertexArray(0);
 
-    // TODO
-    //glDeleteBuffers(1, &vboId);
   }
 
-  if(lmcs.size() > 0)
-  {
-    // TODO
-  }
 
-  return vaoId;
-}
-template <typename T>
-GLuint loadModel(const std::string& path, size_t& vertexCount)
-{
-    std::vector<Face> faces;
-    loadModel<T>(path,vertexCount, faces);
 }
 
 }

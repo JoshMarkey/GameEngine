@@ -20,14 +20,49 @@ namespace graphics {
 
 	Model::~Model()
 	{
+		releaseGPU();
+	}
+
+	void Model::releaseGPU()
+	{
+		if (m_model != 0)
+		{
+			glDeleteVertexArrays(1, &m_model);
+			m_model = 0;
+		}
+
+		if (!m_buffers.empty())
+		{
+			glDeleteBuffers(
+				static_cast<GLsizei>(m_buffers.size()),
+				m_buffers.data()
+			);
+
+			m_buffers.clear();
+		}
 	}
 
 	GLuint Model::getId()
 	{
-		//If no current ID, load the model
 		if (!m_model)
 		{
-			m_model = buLoadModel(m_name, m_verts, m_faces);
+			try
+			{
+				buLoadModel(
+					m_name,
+					m_verts,
+					m_faces,
+					m_model,
+					m_buffers
+				);
+			}
+			catch (...)
+			{
+				releaseGPU();
+				m_faces.clear();
+				m_verts = 0;
+				throw;
+			}
 		}
 
 		return m_model;

@@ -3,17 +3,17 @@
 
 namespace myengine
 {
-	/*
-	Mesh shape collider for physics sim
-	*/
-	struct MeshCollider : Collider
-	{
+    struct MeshCollider : Collider
+    {
+    public:
+        ~MeshCollider();
 
-	public:
-		void onInitialise() override;
-		void addTriangles();//Add all triangles from attatched meshrenderer into the collision shape to be added to the physics world
+        void onInitialise() override;
+        void setSize(glm::vec3 _s) override;
 
-	private:
-		btTriangleMesh* m_trimesh;
-	};
+    private:
+        void addTriangles();
+
+        btTriangleMesh* m_trimesh = nullptr;
+    };
 }

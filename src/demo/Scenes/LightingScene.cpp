@@ -6,7 +6,7 @@
 #include "GameEngine/PointLight.h"
 #include "../Components/OrbitMovement.h"
 #include "../Components/DirectionalLightOrbit.h"
-
+#include "../Components/DemoHUD.h"
 
 using namespace myengine;
 
@@ -145,6 +145,17 @@ void LightingScene::setup(std::shared_ptr<Core> core)
             );
         }
     }
+
+    std::shared_ptr<Entity> hudEntity = core->addEntity();
+
+    std::shared_ptr<DemoHUD> hud =
+        hudEntity->addComponent<DemoHUD>();
+
+    hud->setup(
+        "Lighting",
+        "Dynamic lighting and shadows",
+        "Matte | Satin | Glossy"
+    );
 }
 
 std::shared_ptr<Entity> LightingScene::createModel(

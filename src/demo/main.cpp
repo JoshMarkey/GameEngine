@@ -13,7 +13,7 @@ int main()
     std::shared_ptr<SceneManager> sceneManager =
         std::make_shared<SceneManager>(core);
 
-    sceneManager->loadScene(SceneType::Rendering);
+    sceneManager->loadScene(SceneType::Physics);
 
     core->setFrameStartCallback([sceneManager]()
         {

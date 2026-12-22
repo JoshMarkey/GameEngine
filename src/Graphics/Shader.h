@@ -15,11 +15,12 @@ namespace graphics {
 	struct Shader
 	{
 	private:
-		GLuint m_id;
-		GLuint m_fragShader;
-		GLuint m_vertShader;
+		GLuint m_id = 0;
+		GLuint m_fragShader = 0;
+		GLuint m_vertShader = 0;
 		GLuint createShader(std::string _filename, GLuint _shader);
 		void attrib(const GLchar* _name, int _position);
+		void releaseGPU();
 
 	public:
 		Shader(std::string _fragment, std::string _vertex);
@@ -38,6 +39,8 @@ namespace graphics {
 		void renderRT(Vao* _mesh, GLuint _id);
 		void clear();
 		void renderDepth(Model* mesh);
+		Shader(const Shader&) = delete;
+		Shader& operator=(const Shader&) = delete;
 	};
 
 }

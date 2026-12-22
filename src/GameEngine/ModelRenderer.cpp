@@ -18,13 +18,31 @@ namespace myengine
 
         GLuint shadowTexture = 0;
 
+        bool wireframe =
+            getCore()->isWireframe() && m_allowWireframe;
+
         std::shared_ptr<DirectionalLight> directionalLight =
             getCore()->getDirectionalLight();
 
         const std::vector<std::shared_ptr<PointLight>>& pointLights =
             getCore()->m_lights;
 
-        if (m_useLighting && (directionalLight || !pointLights.empty()))
+        // Wireframe shader
+        if (wireframe)
+        {
+            shader = getCore()->getResources()->load<Shader>(
+                "../resources/Shaders/Wireframe/FragShader.txt",
+                "../resources/Shaders/Default/VertShader.txt"
+            );
+
+            shader->m_shader.get()->bindVec3(
+                "u_WireframeColour",
+                glm::vec3(0.65f, 0.88f, 1.0f)
+            );
+        }
+
+        // Lighting shader
+        else if (m_useLighting && (directionalLight || !pointLights.empty()))
         {
             shader = getCore()->getResources()->load<Shader>(
                 m_lightFragPath, m_lightVertPath
@@ -127,34 +145,38 @@ namespace myengine
                     "u_UseShadows", 0.0f);
             }
         }
+
+        // Default unlit shader
         else
         {
             shader = getCore()->getResources()->load<Shader>(
                 m_defaultFragPath, m_defaultVertPath);
         }
 
+        // Load model and texture
         std::shared_ptr<Model> model =
             getCore()->getResources()->load<Model>(m_modelPath);
 
         std::shared_ptr<Texture> tex =
             getCore()->getResources()->load<Texture>(m_texPath);
 
+        // Bind matrices
         shader->m_shader.get()->bindMatrix(
             "u_Projection", getCore()->getPrimaryCam()->getProjection());
 
         shader->m_shader.get()->bindMatrix(
             "u_Viewing", getCore()->getPrimaryCam()->getView());
 
-        shader->m_shader.get()->bindMatrix("u_Model", modelMatrix);
+        shader->m_shader.get()->bindMatrix(
+            "u_Model", modelMatrix);
 
-        bool wireframe =
-            getCore()->isWireframe() && m_allowWireframe;
-
+        // Enable wireframe mode
         if (wireframe)
         {
             glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
         }
 
+        // Render model
         shader->m_shader.get()->render(
             model->getModel().get(),
             tex->getTexture().get(),
@@ -162,6 +184,7 @@ namespace myengine
             shadowTexture
         );
 
+        // Restore solid rendering
         if (wireframe)
         {
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

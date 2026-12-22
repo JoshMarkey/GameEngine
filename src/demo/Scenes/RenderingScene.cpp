@@ -4,6 +4,9 @@
 #include "GameEngine/ModelRenderer.h"
 #include "GameEngine/DirectionalLight.h"
 #include "GameEngine/PointLight.h"
+#include "../Components/DragonMeshSwitcher.h"
+#include "../Components/DemoHUD.h"
+#include "../Components/CameraOrbit.h"
 
 using namespace myengine;
 
@@ -14,10 +17,19 @@ void RenderingScene::setup(std::shared_ptr<Core> core)
 
     camera->setMouseControl(false);
 
-    camera->getEntity()->getTransform()->setPosition(
-        glm::vec3(3, 5.5f, 14));
+    // Camera orbit controller
+    std::shared_ptr<Entity> cameraController = core->addEntity();
 
-    camera->targetPos = glm::vec3(0, 1.1f, 0);
+    std::shared_ptr<CameraOrbit> cameraOrbit =
+        cameraController->addComponent<CameraOrbit>();
+
+    cameraOrbit->setup(
+        glm::vec3(0, 5.5f, 0),
+        glm::vec3(0, 1.1f, 0),
+        14.3f,
+        12.0f,
+        78.0f
+    );
 
     // Skybox
     std::shared_ptr<Entity> skybox = core->addEntity();
@@ -84,12 +96,6 @@ void RenderingScene::setup(std::shared_ptr<Core> core)
     satin.specularStrength = 0.3f;
     satin.shininess = 24.0f;
 
-    Material glossy;
-    glossy.specularStrength = 0.8f;
-    glossy.shininess = 64.0f;
-
-    std::string cube = "Models/Block/Cube/Cube.obj";
-    std::string textures = "Textures/RenderingDemo/";
 
     Material dragonMaterial;
     dragonMaterial.ambientStrength = 0.2f;
@@ -105,7 +111,7 @@ void RenderingScene::setup(std::shared_ptr<Core> core)
         glm::vec3(0, -0.54f, 0),
         glm::vec3(8.8f, 0.6f, 8.8f),
         matte
-    );
+    )->getComponent<ModelRenderer>()->setAllowWireframe(false);
 
     // Pedestal top
     createModel(
@@ -115,16 +121,34 @@ void RenderingScene::setup(std::shared_ptr<Core> core)
         glm::vec3(0, -0.12f, 0),
         glm::vec3(8.2f, 0.24f, 8.2f),
         satin
-    );
+    )->getComponent<ModelRenderer>()->setAllowWireframe(false);
 
-    // Dragon
-    createModel(
+    //Dragon
+    std::shared_ptr<Entity> dragon = createModel(
         core,
         "Models/Dragon/Dragon871k.obj",
         "Textures/DragonDemo/bronze.png",
         glm::vec3(0),
         glm::vec3(7),
         dragonMaterial
+    );
+
+    std::shared_ptr<DragonMeshSwitcher> meshSwitcher =
+        dragon->addComponent<DragonMeshSwitcher>();
+
+    meshSwitcher->setup();
+
+    // Scene HUD
+    std::shared_ptr<Entity> hudEntity = core->addEntity();
+
+    std::shared_ptr<DemoHUD> hud =
+        hudEntity->addComponent<DemoHUD>();
+
+    hud->setup(
+        "Stanford Dragon",
+        "Complex mesh rendering",
+        "871,414 triangles | Solid",
+        "47,794 triangles | Wireframe"
     );
 }
 

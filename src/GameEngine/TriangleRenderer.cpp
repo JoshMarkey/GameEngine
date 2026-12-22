@@ -17,9 +17,19 @@ namespace myengine
 
 	void TriangleRenderer::onDisplay()
 	{
+		if (!m_shader)
+		{
+			return;
+		}
+
 		std::shared_ptr<Entity> entity = getEntity();
-		m_shader.bindOrthoMatrix(entity->getTransform()->getProjection(), entity->getTransform()->getModel());
-		m_shader.renderOrtho(&m_Quad, &m_tex);
+
+		m_shader->bindOrthoMatrix(
+			entity->getTransform()->getProjection(),
+			entity->getTransform()->getModel()
+		);
+
+		m_shader->renderOrtho(&m_Quad, &m_tex);
 	}
 
 	void TriangleRenderer::initialize()
@@ -48,7 +58,10 @@ namespace myengine
 		//m_tex = Texture("../Models/Cat/tex.png");
 
 
-		m_shader = graphics::Shader("../resources/Shaders/GUI/FragShader.txt", "../Shaders/GUI/VertShader.txt");
+		m_shader = std::make_shared<graphics::Shader>(
+			"../resources/Shaders/GUI/FragShader.txt",
+			"../resources/Shaders/GUI/VertShader.txt"
+		);
 
 	}
 

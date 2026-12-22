@@ -6,6 +6,7 @@
 #include "GameEngine/RigidBody.h"
 #include <random>
 #include "GameEngine/DirectionalLight.h"
+#include "../Components/DemoHUD.h"
 
 using namespace myengine;
 
@@ -120,6 +121,17 @@ void PhysicsScene::setup(std::shared_ptr<Core> core)
             }
         }
     }
+
+    std::shared_ptr<Entity> hudEntity = core->addEntity();
+
+    std::shared_ptr<DemoHUD> hud =
+        hudEntity->addComponent<DemoHUD>();
+
+    hud->setup(
+        "Physics",
+        "Rigid bodies and collision response",
+        "150 cubes spawned"
+    );
 }
 
 std::shared_ptr<Entity> PhysicsScene::createBox(
@@ -137,6 +149,7 @@ std::shared_ptr<Entity> PhysicsScene::createBox(
     // Transform
     box->getTransform()->setPosition(position);
     box->getTransform()->setScale(size);
+    box->getTransform()->setRotation(rotation);
 
     // Renderer
     std::shared_ptr<ModelRenderer> renderer =
@@ -161,9 +174,7 @@ std::shared_ptr<Entity> PhysicsScene::createBox(
 
     collider->setSize(size);
 
-    box->getTransform()->setPosition(position);
-    box->getTransform()->setScale(size);
-    box->getTransform()->setRotation(rotation);
+
 
     // Rigid body
     std::shared_ptr<RigidBody> rigidBody =
